@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>x402-concierge — compose paid skills in one request</title>
-<meta name="description" content="A meta-agent that composes paid skills. One request describes several errands — dinner, a gift, the transit between them — and you get back a single signed itinerary with every upstream artifact and its payment receipt inline.">
+<title>x402-concierge: compose several paid x402 services in one signed plan</title>
+<meta name="description" content="Express service for x402 agents: one $0.02 USDC request (Solana or Base) composes dinner, hotel, gift and transit calls into a single signed itinerary with per-step receipts. Demo upstream; fixtures unless a wallet is set.">
+<link rel="canonical" href="https://nirholas.github.io/x402-concierge/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="x402-concierge">
+<meta property="og:title" content="x402-concierge: compose several paid x402 services in one signed plan">
+<meta property="og:description" content="Express service for x402 agents: one $0.02 USDC request (Solana or Base) composes dinner, hotel, gift and transit calls into a single signed itinerary with per-step receipts. Demo upstream; fixtures unless a wallet is set.">
+<meta property="og:url" content="https://nirholas.github.io/x402-concierge/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="x402-concierge: compose several paid x402 services in one signed plan">
+<meta name="twitter:description" content="Express service for x402 agents: one $0.02 USDC request (Solana or Base) composes dinner, hotel, gift and transit calls into a single signed itinerary with per-step receipts. Demo upstream; fixtures unless a wallet is set.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "x402-concierge", "description": "Express service for x402 agents: one $0.02 USDC request (Solana or Base) composes dinner, hotel, gift and transit calls into a single signed itinerary with per-step receipts. Demo upstream; fixtures unless a wallet is set.", "codeRepository": "https://github.com/nirholas/x402-concierge", "url": "https://nirholas.github.io/x402-concierge/", "programmingLanguage": "TypeScript", "license": "https://www.apache.org/licenses/LICENSE-2.0", "author": {"@type": "Person", "name": "nirholas", "url": "https://github.com/nirholas"}}</script>
 <style>
   :root { --accent:#0052ff; --sol:#9945ff; --bg:#ffffff; --fg:#14171a; --muted:#5a6570; --card:#f6f8fa; --border:#e2e5e9; }
   @media (prefers-color-scheme: dark) {
@@ -49,13 +59,13 @@
 <body>
 <main>
   <h1><span>x402-concierge</span></h1>
-  <p class="lead">A meta-agent that composes paid skills. One request describes several errands — dinner, a gift, the transit between them — and you get back a single <strong>signed itinerary with every upstream artifact and its payment receipt inline</strong>.</p>
-  <p><span class="badge">USDC on Base</span><span class="badge">USDC on Solana</span><span class="badge">HTTP 402</span><span class="badge">Apache-2.0</span><span class="badge">composes the suite</span><span class="badge">works out of the box</span></p>
-  <p class="lead"><strong>Pay on either rail — your client picks.</strong> Every 402 challenge
+  <p class="lead">A meta-agent that composes paid skills. One request describes several errands (dinner, a gift, the transit between them) and you get back a single <strong>signed itinerary with every upstream artifact and its payment receipt inline</strong>.</p>
+  <p><span class="badge">USDC on Base</span><span class="badge">USDC on Solana</span><span class="badge">HTTP 402</span><span class="badge">Apache-2.0</span><span class="badge">composes the suite</span><span class="badge">fixtures until a wallet is set</span></p>
+  <p class="lead"><strong>Pay on either rail, your client picks.</strong> Every 402 challenge
   lists USDC on Base and USDC on Solana at the same price.</p>
 
   <pre><code>git clone https://github.com/nirholas/x402-concierge &amp;&amp; cd x402-concierge
-npm install &amp;&amp; cp .env.example .env   # pre-filled — runs with no edits
+npm install &amp;&amp; cp .env.example .env   # pre-filled, runs with no edits (fixture mode)
 npm run dev                            # http://localhost:4042</code></pre>
 
   <div class="links">
@@ -71,7 +81,7 @@ npm run dev                            # http://localhost:4042</code></pre>
   <div class="tablewrap">
   <table>
     <tr><th>Route</th><th>Price</th><th>Returns</th></tr>
-    <tr><td><code>POST /plan</code></td><td>$0.02 + passthrough</td><td>Signed composed itinerary — each step&#39;s artifact + receipt</td></tr>
+    <tr><td><code>POST /plan</code></td><td>$0.02 flat</td><td>Signed composed itinerary: each step&#39;s artifact + receipt</td></tr>
     <tr><td><code>GET /config</code></td><td>free</td><td>Upstream wiring and wallet status</td></tr>
     <tr><td><code>POST /verify</code></td><td>free</td><td>Signature check for any itinerary</td></tr>
     <tr><td><code>GET /healthz</code></td><td>free</td><td>Liveness + accepted rails</td></tr>
@@ -93,7 +103,7 @@ npm run dev                            # http://localhost:4042</code></pre>
     <div class="rail">
       <h3><span class="dot" style="background:var(--sol)"></span>USDC on Solana</h3>
       <p>Fee-sponsored SPL <code>transferChecked</code>. The facilitator's <code>feePayer</code>
-      covers the SOL fee — you need only USDC.</p>
+      covers the SOL fee, you need only USDC.</p>
       <dl>
         <dt>network</dt><dd><code>solana</code> (default) · <code>solana-devnet</code></dd>
         <dt>payTo</dt><dd><code>WwwuGbqHrwF5RG89KhUbmRWEvjnRH9k5kVM5p7T3WwW</code></dd>

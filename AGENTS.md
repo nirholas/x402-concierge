@@ -1,54 +1,41 @@
 # AGENTS.md
 
-Operating notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and others) working in this repository. Everything here is derived from the files actually in the tree, so trust it over guesses, and update it when the facts change.
+Notes for AI coding agents (Claude Code, Codex, Cursor, Copilot and others) working in this repository. Everything here comes from the files in the tree, so trust it over guesses and update it when the facts change.
 
 ## What this repository is
 
-Meta-agent that composes paid skills - dinner + gift + transit in one request, with per-step receipts, powered by the suite
+`x402-concierge` is a TypeScript Express service (port 4042, Node `^22.20.0 || >=24.5.0`, npm, Apache-2.0). `POST /plan` costs $0.02 in USDC on Solana or Base, runs 1 to 8 errand tasks against upstream x402 services and returns an HMAC-signed itinerary. It is a demo: the default upstream is `x402-agent-sandbox`, and without `CONCIERGE_PRIVATE_KEY` every step is a deterministic fixture labelled `source: "fixture"`.
 
-- Homepage: https://nirholas.github.io/x402-concierge/
-- Source: https://github.com/nirholas/x402-concierge
-- Primary language: TypeScript
-- License: Apache License 2.0 (see the LICENSE file)
+## Layout
 
-## Repository layout
-
-- `docs/`
-- `examples/`
-- `public/`
-- `src/`
-- `README.md`
-- `LICENSE`
-- `package.json`
-
-## Setup
-
-```bash
-npm install
-```
+- `src/server.ts`: routes (`POST /plan`, `GET /config`, `POST /verify`, `GET /healthz`, `/.well-known/x402`, `/skill.md`) and the startup banner.
+- `src/payments.ts`: dual-rail x402 paywall (builds the 402 `accepts` array for Base and Solana, verifies and settles per rail).
+- `src/service.ts`: plan validation (1 to 8 tasks of type `dinner`, `hotel`, `gift`, `transit`) and sequential composition.
+- `src/upstream.ts`: upstream config, `x402-fetch` payment with the concierge wallet, and the fixture artifacts.
+- `src/sign.ts`: HMAC-SHA256 signing with a dev-secret fallback. `src/schemas.ts` holds the route schemas published in the 402.
+- `public/`: served by the app (`index.html`, `openapi.json`, `.well-known/x402`). `docs/`: the GitHub Pages site (legacy build from `main:/docs`, `.nojekyll`, `.md` files served raw). Different files.
+- `skill.md`, `llms.txt`, `llms-full.txt`, `plugins/`, `.claude-plugin/`, `examples/`: agent-facing material and the paying client.
 
 ## Commands
 
 | Task | Command |
 |---|---|
-| dev | `npm run dev` |
-| start | `npm start` |
-| build | `npm run build` |
+| Run the server (reads `.env`) | `npm run dev` |
+| Typecheck and build | `npm run build` |
+| Run the build | `npm start` |
+| Paying example client | `npm run client` (needs `PRIVATE_KEY`, a Base Sepolia wallet) |
 
-Run the test and lint commands above before you consider a change finished. If a command fails on code you did not touch, say so in your report instead of silently skipping it.
+There is no test suite. Verify with `npm run build` and requests against `npm run dev`.
 
-## Conventions
+## Rules
 
-- TypeScript runs in strict mode; do not loosen `tsconfig.json` to make an error go away.
-- `.env` files are gitignored; never commit credentials, and read configuration from environment variables.
-- Commit messages follow Conventional Commits (`type(scope): summary`), matching the existing history.
-- Read the surrounding code before adding to it, and match its naming, file organisation and error-handling style.
-- Keep `README.md` accurate: if a change alters behaviour, commands or configuration, update the docs in the same commit.
-- Do not leave TODO comments, stub functions, placeholder data or commented-out code behind. Finish what you start or leave it out.
-- Small, focused commits with a subject line that describes the change, not the act of committing.
+- The Solana rail defaults to **mainnet** (devnet only when `SOLANA_NETWORK=devnet`); Base defaults to `base-sepolia`. Do not describe the demo as testnet-only.
+- Fixtures must stay labelled (`mode: "fixture"`, `source: "fixture"`). Never present a fixture as a live booking.
+- The caller pays only the flat $0.02. Upstream costs are paid by the concierge wallet, on the Base rail only.
+- The paywall settles before `validatePlanRequest` runs, so a bad body costs the caller. Keep that documented, or move validation ahead of the paywall.
+- Never commit `.env` or keys. Keep `README.md`, `skill.md` and `openapi.json` in step with `src/`. Conventional Commits.
 
 ## Where to raise things
 
-- Bugs and feature requests: https://github.com/nirholas/x402-concierge/issues
-- Questions and ideas: https://github.com/nirholas/x402-concierge/discussions
-- Security issues: report privately at https://github.com/nirholas/x402-concierge/security/advisories/new, never in a public issue.
+- Bugs and features: https://github.com/nirholas/x402-concierge/issues
+- Security: https://github.com/nirholas/x402-concierge/security/advisories/new (private)

@@ -1,7 +1,7 @@
 {
   "name": "x402-concierge",
   "version": "0.1.0",
-  "description": "Meta-agent that composes paid skills — dinner + gift + transit in one request, with per-step receipts, powered by the suite",
+  "description": "Express service for x402 agents: one USDC request on Solana or Base composes dinner, hotel, gift and transit calls into a single HMAC-signed itinerary with per-step payment receipts.",
   "type": "module",
   "license": "Apache-2.0",
   "repository": {
@@ -11,17 +11,18 @@
   "homepage": "https://nirholas.github.io/x402-concierge/",
   "keywords": [
     "x402",
+    "http-402",
     "micropayments",
     "usdc",
     "solana",
     "base",
     "ai-agents",
     "agentic-commerce",
-    "http-402",
     "meta-agent",
-    "composition",
-    "concierge",
     "orchestration",
+    "concierge",
+    "express",
+    "typescript",
     "x402-fetch"
   ],
   "main": "dist/server.js",
@@ -49,8 +50,7 @@
   },
   "author": "nirholas <nichxbt@gmail.com>",
   "bugs": {
-    "url": "https://github.com/nirholas/x402-concierge/issues",
-    "email": "nichxbt@gmail.com"
+    "url": "https://github.com/nirholas/x402-concierge/issues"
   },
   "overrides": {
     "decode-uri-component@<=0.5.0": "^0.5.1",
